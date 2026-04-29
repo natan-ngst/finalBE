@@ -5,6 +5,10 @@ import java.time.LocalDate;
 
 @Entity
 public class Transaction {
+    @ManyToOne
+    @JoinColumn(name = "product_id")
+    private Product product;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

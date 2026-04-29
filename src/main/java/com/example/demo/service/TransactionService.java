@@ -18,19 +18,27 @@ public class TransactionService {
     private ProductRepository productRepository;
 
     public Transaction create(Transaction transaction) {
+        System.out.println("TYPE MASUK: " + transaction.getType());
 
         Product product = productRepository.findById(transaction.getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
         // VALIDASI STOCK
         if (transaction.getType().equalsIgnoreCase("OUT")) {
-            if (product.getStock() < transaction.getQuantity()) {
-                throw new RuntimeException("Stock not enough");
-            }
-            product.setStock(product.getStock() - transaction.getQuantity());
-        } else {
-            product.setStock(product.getStock() + transaction.getQuantity());
-        }
+
+    if (product.getStock() < transaction.getQuantity()) {
+        throw new RuntimeException("Stock not enough");
+    }
+
+    product.setStock(product.getStock() - transaction.getQuantity());
+
+} else if (transaction.getType().equalsIgnoreCase("IN")) {
+
+    product.setStock(product.getStock() + transaction.getQuantity());
+
+} else {
+    throw new RuntimeException("Invalid transaction type");
+}
 
         productRepository.save(product);
 
