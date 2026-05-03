@@ -145,7 +145,7 @@ export default function Transactions() {
               {transactions.map((t) => (
                 <tr key={t.id} className="border-b hover:bg-gray-50">
                   <td>
-                    {products.find((p) => p.id === t.productId)?.name || "-"}
+                    <td>{t.product?.name || "-"}</td>
                   </td>
                   <td>{t.quantity}</td>
                   <td
