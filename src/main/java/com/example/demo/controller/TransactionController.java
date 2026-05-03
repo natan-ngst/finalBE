@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.TransactionRequest;
 import com.example.demo.entity.Transaction;
 import com.example.demo.service.TransactionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,12 +12,14 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class TransactionController {
 
-    @Autowired
+   @Autowired
     private TransactionService transactionService;
 
+
+
     @PostMapping
-    public Transaction create(@RequestBody Transaction transaction) {
-        return transactionService.create(transaction);
+    public Transaction create(@RequestBody TransactionRequest request) {
+        return transactionService.create(request);
     }
 
     @GetMapping

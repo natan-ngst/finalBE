@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
 import org.json.JSONObject;
@@ -18,40 +19,63 @@ public class GeminiService {
 
     public String ask(String prompt) {
 
-        RestTemplate restTemplate = new RestTemplate();
+    System.out.println("=== GEMINI DEBUG ===");
+    System.out.println("API KEY: " + apiKey);
+    System.out.println("FULL URL: " + URL + apiKey);
 
+    RestTemplate restTemplate = new RestTemplate();
 
-        
-        String body = """
-        {
-          "contents": [{
-            "parts": [{
-              "text": "%s"
-            }]
-          }]
-        }
-        """.formatted(prompt);
+    
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+    String body = """
+    {
+      "contents": [{
+        "parts": [{
+          "text": "%s"
+        }]
+      }]
+    }
+    """.formatted(prompt);
 
-        HttpEntity<String> entity = new HttpEntity<>(body, headers);
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
 
+    HttpEntity<String> entity = new HttpEntity<>(body, headers);
+
+    try {
         ResponseEntity<String> response =
-            restTemplate.postForEntity(URL + apiKey, entity, String.class);
+                restTemplate.exchange(URL + apiKey, HttpMethod.POST, entity, String.class);
 
         String res = response.getBody();
 
+if (res == null || res.isEmpty()) {
+    return "AI Error: Empty response from Gemini";
+}
+
+System.out.println("RESPONSE: " + res);
+
 JSONObject json = new JSONObject(res);
-JSONArray candidates = json.getJSONArray("candidates");
 
-String text = candidates
-    .getJSONObject(0)
-    .getJSONObject("content")
-    .getJSONArray("parts")
-    .getJSONObject(0)
-    .getString("text");
+if (!json.has("candidates")) {
+    return "AI Error (no candidates): " + res;
+}
 
-return text;
+        JSONArray candidates = json.getJSONArray("candidates");
+
+        return candidates
+                .getJSONObject(0)
+                .getJSONObject("content")
+                .getJSONArray("parts")
+                .getJSONObject(0)
+                .getString("text");
+
+    } catch (HttpClientErrorException e) {
+        System.out.println("HTTP ERROR BODY: " + e.getResponseBodyAsString());
+        return "AI HTTP Error: " + e.getResponseBodyAsString();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        return "AI Service Error: " + e.getMessage();
     }
+}
 }
